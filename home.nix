@@ -116,12 +116,46 @@ in
   pi.mcpAdapterOverrides.homeassistant.lifecycle = "lazy-keep-alive";
 
   programs.pi-coding-agent = {
-    # Custom model providers (LiteLLM proxy). The proxy is homelab
-    # infrastructure and its key comes from 1Password.
+    # Model providers (see pi/models.nix): local GPU models via the homelab
+    # LiteLLM gateway, plus the built-in OpenCode Go hosted provider.
     models = import ./pi/models.nix;
     settings = {
-      defaultProvider = "litellm";
-      defaultModel = "qwen3.8-27b";
+      # Default to the hosted OpenCode Go flagship; local GPU models (litellm/*)
+      # stay available for offline/cheap work. pi talks to Go directly so it sends
+      # a per-conversation x-opencode-session (routing + prompt caching).
+      defaultProvider = "opencode-go";
+      defaultModel = "qwen4-max";
+
+      # Picker / Ctrl+P cycle: hosted Go coding models + the two local GPU models.
+      # glm-5.3 is the enabled frontier-class option (kimi-k3 is workspace-disabled).
+      enabledModels = [
+        "opencode-go/qwen4-max"
+        "opencode-go/qwen3.8-max"
+        "opencode-go/deepseek-v4-pro"
+        "opencode-go/deepseek-v4.1-flash"
+        "opencode-go/qwen3.8-flash"
+        "opencode-go/glm-5.3"
+        "opencode-go/glm-5.3-flash"
+        "litellm/qwen3.8-27b"
+        "litellm/gemma4-12b"
+      ];
+
+      # Subagent role -> model binding. This is the source of truth mirrored as
+      # documentation comments in kubelab apps/services/llm/templates/
+      # litellm-config.yaml. Each role picks a Go model suited to its job.
+      # defaultSubagentContext = "fresh" is set shared in pi.nix.
+      subagents = {
+        defaultModel = "opencode-go/qwen3.8-flash";
+        defaultThinking = "low";
+        agentOverrides = {
+          oracle = { model = "opencode-go/qwen4-max"; thinking = "high"; };
+          researcher = { model = "opencode-go/qwen3.8-flash"; };
+          reviewer = { model = "opencode-go/deepseek-v4.1-flash"; thinking = "medium"; };
+          scout = { model = "opencode-go/qwen3.8-flash"; };
+          worker = { model = "opencode-go/deepseek-v4-pro"; thinking = "medium"; };
+        };
+      };
+
       modelThinkingLevels."litellm/qwen3.8-27b" = "medium";
       # Qwen3.8 only has a 64K window (see pi/models.nix): compact later and
       # keep less verbatim so more of it is left for work between compactions.
