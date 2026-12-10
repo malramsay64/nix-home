@@ -7,11 +7,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795827905,
-        "narHash": "sha256-Udjs2j0EkvK+qGXKHRIQwXWRgzNBIl4oXSUktuOzbmQ=",
+        "lastModified": 1796790674,
+        "narHash": "sha256-QaGnMLLsQ5OAAZmbvCPVN3gzJbgQKctlXnc/ObujPvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "5f5abf5eb8de62d954232f3797b5bf4505656b91",
+        "rev": "24e60be4c1e46ad242ef55631be1eabcb5f4065e",
         "type": "github"
       },
       "original": {
@@ -43,11 +43,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795911899,
-        "narHash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg=",
+        "lastModified": 1796541329,
+        "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+        "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
         "type": "github"
       },
       "original": {
@@ -60,11 +60,11 @@
     "pymc-modeling-skills": {
       "flake": false,
       "locked": {
-        "lastModified": 1796008879,
-        "narHash": "sha256-ddECAptRO10PHyfVqdZzcSdtVaIJWY6LRnWCHghvVd0=",
+        "lastModified": 1796683905,
+        "narHash": "sha256-eFxhGSnRkR0TTeGLa7osN2s0YQckI2aC6uotAuMn4Ro=",
         "owner": "pymc-labs",
         "repo": "pymc-modeling",
-        "rev": "50fcfd015a98254378dfb1050df1742267ccb3c9",
+        "rev": "0fd2cd9406559c3f65ae07d5265df1674ec4aa3a",
         "type": "github"
       },
       "original": {

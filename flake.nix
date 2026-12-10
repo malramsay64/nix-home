@@ -48,15 +48,20 @@
         overlays = [ overlay ];
       };
 
-      # Each entry: { src = <flake-input>; dir = "path/to/skills/within/repo"; }
+      # Each entry: { src = <flake-input>; dirs = [ "paths/to/skills/within/repo" ]; }
       skillSources = {
         "awdemos"."opencode-superpowers" = {
           src = inputs.superpowers-skills;
-          dir = "skills";
+          dirs = [ "skills" ];
         };
         "pymc-labs"."pymc-modeling" = {
           src = inputs.pymc-modeling-skills;
-          dir = "skills";
+          dirs = [
+            "plugins/causalpy/skills"
+            "plugins/pymc-core/skills"
+            "plugins/pymc-marketing/skills"
+            "plugins/pymc-mlops/skills"
+          ];
         };
       };
 
@@ -65,19 +70,24 @@
         _: repos:
         builtins.mapAttrs (
           _:
-          { src, dir }:
+          { src, dirs }:
           let
-            entries = builtins.readDir "${src}/${dir}";
-            # readDir propagates string context from its path arg onto attrset keys;
-            # strip it so skill names can be used as plain strings downstream.
-            dirs = map builtins.unsafeDiscardStringContext (
-              builtins.attrNames (lib.filterAttrs (_: type: type == "directory") entries)
-            );
+            skillsIn =
+              dir:
+              let
+                entries = builtins.readDir "${src}/${dir}";
+                # readDir propagates string context from its path arg onto attrset keys;
+                # strip it so skill names can be used as plain strings downstream.
+                names = map builtins.unsafeDiscardStringContext (
+                  builtins.attrNames (lib.filterAttrs (_: type: type == "directory") entries)
+                );
+              in
+              lib.genAttrs names (name: {
+                inherit name;
+                path = /. + builtins.unsafeDiscardStringContext "${src}/${dir}/${name}";
+              });
           in
-          lib.genAttrs dirs (name: {
-            inherit name;
-            path = /. + builtins.unsafeDiscardStringContext "${src}/${dir}/${name}";
-          })
+          lib.foldl' (acc: dir: acc // skillsIn dir) { } dirs
         ) repos
       ) skillSources;
 
