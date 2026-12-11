@@ -16,7 +16,7 @@
     jiratui
     github-copilot-cli
     databricks-cli
-    hadolint
+    ssm-session-manager-plugin
   ];
 
   home.sessionVariables = {
