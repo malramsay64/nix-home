@@ -4,6 +4,7 @@
   zw.projects = map (name: "${config.home.homeDirectory}/projects/${name}") [
     "analytics-core"
     "data-science"
+    "eks-config-management"
     "jira-ui"
     "nix-home"
     "tiimely-notes"
