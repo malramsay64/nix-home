@@ -38,7 +38,7 @@
 
       overlay = final: prev: {
         mitos = withSysDeps final [ final.aws-lc ] inputs.mitos.packages.${system}.default;
-        zizmor = withSysDeps final [ final.aws-lc ] prev.zizmor;
+        zizmor =withSysDeps final [ final.aws-lc ] prev.zizmor;
         pqrs = withSysDeps final [ final.zstd ] prev.pqrs;
       };
 
@@ -56,7 +56,7 @@
         };
         "pymc-labs"."pymc-modeling" = {
           src = inputs.pymc-modeling-skills;
-          dir = "skills";
+          dir = "plugins/pymc-core/skills";
         };
       };
 
