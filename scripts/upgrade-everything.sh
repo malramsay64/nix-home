@@ -46,8 +46,12 @@ open_windows_update() {
   powershell.exe -NoProfile -Command "Start-Process 'ms-settings:windowsupdate'"
 }
 
+# Nothing newer than this many days is installed (override with MIN_AGE_DAYS).
+min_age_days="${MIN_AGE_DAYS:-2}"
+age_cutoff="$(date -u -d "$min_age_days days ago" +%Y-%m-%dT%H:%M:%SZ)"
+
 upgrade_uv_tools() {
-  uv tool upgrade --all
+  uv tool upgrade --all --exclude-newer "$age_cutoff"
   uv python upgrade
 }
 
@@ -84,8 +88,29 @@ upgrade_determinate_nix() {
   fi
 }
 
+# Lock every GitHub flake input to its newest commit older than the cutoff,
+# instead of `nix flake update`, which takes the latest.
+pin_flake_inputs() {
+  local name repo ref sha url
+  local overrides=()
+  while read -r name repo ref; do
+    url="https://api.github.com/repos/$repo/commits?until=$age_cutoff&per_page=1"
+    [[ "$ref" == "-" ]] || url+="&sha=$ref"
+    sha="$(curl -fsS ${GITHUB_TOKEN:+-H "Authorization: Bearer $GITHUB_TOKEN"} "$url" |
+      jq -re '.[0].sha')" || {
+      echo "No commit older than $age_cutoff found for $repo" >&2
+      return 1
+    }
+    overrides+=(--override-input "$name" "github:$repo/$sha")
+  done < <(jq -r '.nodes as $n | .nodes.root.inputs | to_entries[]
+    | . as $i | $n[$i.value] | select(.original.type == "github")
+    | "\($i.key) \(.original.owner)/\(.original.repo) \(.original.ref // "-")"' \
+    "$flake_dir/flake.lock")
+  (cd "$flake_dir" && nix flake lock "${overrides[@]}")
+}
+
 upgrade_nix_and_home_manager() {
-  (cd "$flake_dir" && nix flake update) &&
+  pin_flake_inputs &&
     home-manager switch --flake "$flake_dir#$profile"
 }
 

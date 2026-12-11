@@ -53,7 +53,8 @@ let
         let
           argv = [ (server.command or "") ] ++ (server.args or [ ]);
           idx = lib.lists.findFirstIndex (arg: arg == launcher) null argv;
-          rest = if idx == null then [ ] else lib.filter (arg: !lib.hasPrefix "-" arg) (lib.drop (idx + 1) argv);
+          rest =
+            if idx == null then [ ] else lib.filter (arg: !lib.hasPrefix "-" arg) (lib.drop (idx + 1) argv);
         in
         lib.optional (rest != [ ]) (lib.head (builtins.match "(@?[^@]+)(@.*)?" (lib.head rest)))
       ) (lib.attrValues config.pi.mcpServers)
@@ -63,6 +64,8 @@ let
     name = "upgrade-everything";
     runtimeInputs = [
       pkgs.nix
+      pkgs.curl
+      pkgs.jq
       pkgs.uv
       pkgs.nodejs
       config.programs.pi-coding-agent.package
@@ -520,7 +523,13 @@ in
       # 2026-11; see https://devguide.python.org/versions/. Unpinned entries
       # are upgraded on every activation, and anything else managed is pruned.
       python = {
-        versions = [ "3.11" "3.12" "3.13" "3.14" "3.15" ];
+        versions = [
+          "3.11"
+          "3.12"
+          "3.13"
+          "3.14"
+          "3.15"
+        ];
         default = [ "3.15" ]; # provides `python` and `python3` in ~/.local/bin
         prune = true;
       };
