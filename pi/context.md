@@ -37,3 +37,12 @@ use subagents, you can use its built-in `scout`, `worker`, `reviewer`, and
 `oracle` agents, or ask me which role I want. Keep assignments narrow and
 report their results; do not delegate merely because a task is large or
 complex unless I ask for delegation.
+
+## Just recipes
+
+When the working repo has a `justfile`, prefer its existing recipes: run bare
+`just` to list them and use `just <recipe>` rather than ad-hoc shell commands,
+and especially rather than writing new recipes, scripts, or one-off commands.
+Add a new recipe only when I ask for one or no existing recipe covers the
+task. Recipes that change the cluster or a node prompt for confirmation on a
+terminal and fail closed without one — hand those to me to run.
