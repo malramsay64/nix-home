@@ -46,7 +46,6 @@ in
     helmfile
     rapidraw
     immich-go
-    k9s
     argocd
     zola
     wrangler
@@ -115,6 +114,7 @@ in
   };
   pi.mcpAdapterOverrides.homeassistant.lifecycle = "lazy-keep-alive";
 
+  programs.k9s.enable = true;
   programs.pi-coding-agent = {
     # Model providers (see pi/models.nix): local GPU models via the homelab
     # LiteLLM gateway, plus the built-in OpenCode Go hosted provider.
@@ -148,11 +148,24 @@ in
         defaultModel = "opencode-go/qwen3.8-flash";
         defaultThinking = "low";
         agentOverrides = {
-          oracle = { model = "opencode-go/qwen4-max"; thinking = "high"; };
-          researcher = { model = "opencode-go/qwen3.8-flash"; };
-          reviewer = { model = "opencode-go/deepseek-v4.1-flash"; thinking = "medium"; };
-          scout = { model = "opencode-go/qwen3.8-flash"; };
-          worker = { model = "opencode-go/deepseek-v4-pro"; thinking = "medium"; };
+          oracle = {
+            model = "opencode-go/qwen4-max";
+            thinking = "high";
+          };
+          researcher = {
+            model = "opencode-go/qwen3.8-flash";
+          };
+          reviewer = {
+            model = "opencode-go/deepseek-v4.1-flash";
+            thinking = "medium";
+          };
+          scout = {
+            model = "opencode-go/qwen3.8-flash";
+          };
+          worker = {
+            model = "opencode-go/deepseek-v4-pro";
+            thinking = "medium";
+          };
         };
       };
 
