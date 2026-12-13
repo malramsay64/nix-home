@@ -8,63 +8,226 @@ let
   cfg = config.programs.pi-coding-agent;
   jsonFormat = pkgs.formats.json { };
 
-  # pi-lsp server config, written to <configDir>/lsp.json (global config,
-  # trusted automatically). Python is wired to `ruff server` (lint/format
-  # diagnostics) and `ty server` (Astral's type checker). Both are launched via
-  # `uv run` so pi-lsp resolves each project's own pinned ruff/ty version
-  # (as declared in its pyproject.toml/uv.lock) rather than a global one;
-  # `uv` itself comes from extraPackages below.
-  mkUvPythonLsp =
+  # Language-server config for @ian-pascoe/pi-lsp, read from the `lsp` key in
+  # settings.json. Mirrors the servers helix and mitos run (see
+  # config/languages.toml); spell/grammar checkers and zizmor are included
+  # since they only add diagnostics, and pi-lsp skips servers that lack the
+  # capability a tool asks for. Python servers are launched via `uv run` so
+  # each project's own pinned ruff/ty version is used (as declared in its
+  # pyproject.toml/uv.lock) rather than a global one.
+  pyLanguages = [
     {
-      id,
-      rootMarkers,
-      diagnosticsWaitMs,
-    }:
-    {
-      inherit id rootMarkers diagnosticsWaitMs;
-      enabled = true;
-      include = [
-        "**/*.py"
-        "**/*.pyi"
+      extensions = [
+        ".py"
+        ".pyi"
       ];
-      bin = "uv";
+      languageId = "python";
+    }
+  ];
+
+  mkUvPythonLsp =
+    { tool, rootMarkers }:
+    {
+      command = "uv";
       args = [
         "run"
-        id
+        tool
         "server"
       ];
-      cwd = "{root}";
-      languageIdByExtension = {
-        ".py" = "python";
-        ".pyi" = "python";
-      };
-      startupTimeoutMs = 45000;
-      initializationOptions = { };
-      settings = { };
+      languages = pyLanguages;
+      inherit rootMarkers;
     };
 
   lspConfig = {
-    version = 1;
-    servers = [
-      (mkUvPythonLsp {
-        id = "ruff";
+    servers = {
+      ty = mkUvPythonLsp {
+        tool = "ty";
         rootMarkers = [
+          "ty.toml"
           "pyproject.toml"
           "uv.lock"
           "setup.py"
           "requirements.txt"
+          ".git"
         ];
-        diagnosticsWaitMs = 1500;
-      })
-      (mkUvPythonLsp {
-        id = "ty";
+      };
+      ruff = mkUvPythonLsp {
+        tool = "ruff";
         rootMarkers = [
           "pyproject.toml"
+          "ruff.toml"
+          ".ruff.toml"
           "uv.lock"
+          "setup.py"
+          "requirements.txt"
+          ".git"
         ];
-        diagnosticsWaitMs = 2000;
-      })
-    ];
+      };
+      rust-analyzer = {
+        command = "rust-analyzer";
+        languages = [
+          {
+            extensions = [ ".rs" ];
+            languageId = "rust";
+          }
+        ];
+        requireRootMarker = true;
+        rootMarkers = [
+          "Cargo.toml"
+          ".git"
+        ];
+      };
+      tinymist = {
+        command = "tinymist";
+        languages = [
+          {
+            extensions = [ ".typ" ];
+            languageId = "typst";
+          }
+        ];
+        rootMarkers = [ ".git" ];
+      };
+      marksman = {
+        command = "marksman";
+        args = [ "server" ];
+        languages = [
+          {
+            extensions = [
+              ".md"
+              ".markdown"
+            ];
+            languageId = "markdown";
+          }
+        ];
+        rootMarkers = [
+          ".git"
+          ".marksman"
+        ];
+      };
+      taplo = {
+        command = "taplo";
+        args = [
+          "lsp"
+          "stdio"
+        ];
+        languages = [
+          {
+            extensions = [ ".toml" ];
+            languageId = "toml";
+          }
+        ];
+        rootMarkers = [ ".git" ];
+      };
+      yaml-language-server = {
+        command = "yaml-language-server";
+        args = [ "--stdio" ];
+        languages = [
+          {
+            extensions = [
+              ".yaml"
+              ".yml"
+            ];
+            languageId = "yaml";
+          }
+        ];
+        rootMarkers = [ ".git" ];
+      };
+      zizmor = {
+        command = "zizmor";
+        args = [ "--lsp" ];
+        languages = [
+          {
+            extensions = [
+              ".yaml"
+              ".yml"
+            ];
+            languageId = "yaml";
+          }
+        ];
+        rootMarkers = [
+          ".git"
+          ".github"
+        ];
+      };
+      typos-lsp = {
+        command = "typos-lsp";
+        languages = [
+          {
+            extensions = [
+              ".py"
+              ".pyi"
+            ];
+            languageId = "python";
+          }
+          {
+            extensions = [ ".rs" ];
+            languageId = "rust";
+          }
+          {
+            extensions = [
+              ".md"
+              ".markdown"
+            ];
+            languageId = "markdown";
+          }
+          {
+            extensions = [ ".toml" ];
+            languageId = "toml";
+          }
+          {
+            extensions = [
+              ".yaml"
+              ".yml"
+            ];
+            languageId = "yaml";
+          }
+          {
+            extensions = [ ".typ" ];
+            languageId = "typst";
+          }
+          {
+            extensions = [ ".txt" ];
+            languageId = "plaintext";
+          }
+          {
+            extensions = [ ".nix" ];
+            languageId = "nix";
+          }
+          {
+            extensions = [ ".sh" ];
+            languageId = "shellscript";
+          }
+        ];
+        rootMarkers = [ ".git" ];
+      };
+      harper-ls = {
+        command = "harper-ls";
+        args = [ "--stdio" ];
+        languages = [
+          {
+            extensions = [
+              ".md"
+              ".markdown"
+            ];
+            languageId = "markdown";
+          }
+          {
+            extensions = [ ".typ" ];
+            languageId = "typst";
+          }
+          {
+            extensions = [ ".txt" ];
+            languageId = "plaintext";
+          }
+        ];
+        rootMarkers = [ ".git" ];
+        settings = {
+          harper-ls = {
+            dialect = "Australian";
+          };
+        };
+      };
+    };
   };
 
   mcpServerType = lib.types.attrsOf jsonFormat.type;
@@ -143,14 +306,27 @@ in
         subagents.defaultSubagentContext = "fresh";
 
         # pi-lsp: LSP diagnostics and navigation tools exposed to the agent.
-        #   https://www.npmjs.com/package/pi-lsp
+        #   https://www.npmjs.com/package/@ian-pascoe/pi-lsp
         # pi-mcp-adapter: connect pi to MCP servers.
         #   https://www.npmjs.com/package/pi-mcp-adapter
         # pi-subagents: dispatch subagents via a `subagent` tool.
         #   https://www.npmjs.com/package/pi-subagents
         # Disabled: superpowers (git:github.com/obra/superpowers), pi-lens.
+        # Navigation tools @ian-pascoe/pi-lsp keeps behind codemode by default:
+        # find implementations, type definitions, and call hierarchy.
+        defaultTools = [
+          "+lsp_goto_implementation"
+          "+lsp_goto_type_definition"
+          "+lsp_call_hierarchy"
+          "+lsp_incoming_calls"
+          "+lsp_outgoing_calls"
+        ];
+
+        # Language servers for @ian-pascoe/pi-lsp (see lspConfig above).
+        lsp = lspConfig;
+
         packages = [
-          "npm:pi-lsp"
+          "npm:@ian-pascoe/pi-lsp"
           "npm:pi-mcp-adapter"
           # Pin the extension so declarative installs are reproducible.
           "npm:pi-subagents@0.81.0"
@@ -176,7 +352,6 @@ in
         "extensions/permission-gate.ts".source = ./pi/extensions/permission-gate.ts;
         "extensions/intelligent-find.ts".source = ./pi/extensions/intelligent-find.ts;
         "mcp.json".source = jsonFormat.generate "pi-mcp.json" { mcpServers = config.pi.mcpServers; };
-        "lsp.json".source = jsonFormat.generate "pi-lsp.json" lspConfig;
         # User-level skills, discovered from <configDir>/skills/.
         "skills/gf-df-trip".source = ./pi/skills/gf-df-trip;
       }
