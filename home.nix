@@ -120,11 +120,11 @@ in
     # LiteLLM gateway, plus the built-in OpenCode Go hosted provider.
     models = import ./pi/models.nix;
     settings = {
-      # Default to the hosted OpenCode Go flagship; local GPU models (litellm/*)
+      # Default to the hosted OpenCode Go fast model; local GPU models (litellm/*)
       # stay available for offline/cheap work. pi talks to Go directly so it sends
       # a per-conversation x-opencode-session (routing + prompt caching).
       defaultProvider = "opencode-go";
-      defaultModel = "qwen4-max";
+      defaultModel = "glm-5.3-flash";
 
       # Picker / Ctrl+P cycle: hosted Go coding models + the two local GPU models.
       # glm-5.3 is the enabled frontier-class option (kimi-k3 is workspace-disabled).
@@ -149,7 +149,7 @@ in
         defaultThinking = "low";
         agentOverrides = {
           oracle = {
-            model = "opencode-go/qwen4-max";
+            model = "opencode-go/glm-5.3";
             thinking = "high";
           };
           researcher = {
