@@ -11,8 +11,9 @@ Use `git` for all version control operations: viewing status/diffs/log,
 creating commits, branching, and pushing. Don't use `jj`, even in
 repositories that have a `.jj` directory, unless the user asks for it.
 
-- Commit or push only when the user asks. If on the default branch, create a
-  branch first.
+- Commit work automatically whenever a task finishes with changes; don't wait
+  to be asked. Push only when the user asks. If on the default branch, create
+  a branch first.
 - Stage specific files (`git add <path>`) rather than `git add -A`, so
   unrelated changes aren't swept into a commit.
 - Use non-interactive commands; interactive flags such as `git rebase -i` and
