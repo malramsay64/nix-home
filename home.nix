@@ -33,6 +33,7 @@ in
     "${home}/Projects/personal_site"
     "${home}/Projects/skymap"
     "${home}/Projects/ha-automations"
+    "${home}/Projects/homelab-services"
   ];
 
   claude.skills = builtins.attrValues availableSkills."awdemos"."opencode-superpowers" ++ [
