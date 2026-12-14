@@ -158,6 +158,11 @@ in
     claude-code = {
       enable = true;
       context = ''
+        # Agent choice
+
+        Claude is the agent for work workspaces; pi is used for home projects.
+        When working in or for a work project, run claude rather than pi.
+
         # Commits
 
         All commits must follow Conventional Commits 1.0.0:

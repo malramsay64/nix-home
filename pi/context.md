@@ -1,5 +1,10 @@
 # Global Agent Instructions
 
+## Agent choice
+
+Pi is the agent for home workspaces; Claude is used for work. When working in
+or for a home project, launch pi (or stay in pi) rather than Claude.
+
 ## Version control
 
 Use `git` for all version control operations: viewing status/diffs/log,
