@@ -51,6 +51,7 @@ in
     zola
     wrangler
     llama-cpp-rocm
+    forgejo-mcp
   ];
 
   # Delivered by home-manager as a generated personal plugin, so it lives
@@ -99,6 +100,22 @@ in
 
   pi.mcpServers = {
     trek.url = trekUrl;
+    # Official Forgejo MCP server, speaks the /api/v1 API of the self-hosted
+    # forge. Token scopes: read:user, read:repository, read:issue, and
+    # write:repository/write:issue if PR and issue creation is wanted.
+    # https://git.b4mad.industries/agentic-forges/forgejo-mcp
+    forgejo =
+      opRun
+        (pkgs.writeText "forgejo-mcp.env" ''
+          FORGEJO_ACCESS_TOKEN="op://Homelab/OpenWebUI/forgejo-mcp-token"
+        '')
+        [
+          "forgejo-mcp"
+          "--transport"
+          "stdio"
+          "--url"
+          "https://git.malramsay.com"
+        ];
     # https://github.com/homeassistant-ai/ha-mcp
     homeassistant =
       opRun
@@ -146,7 +163,7 @@ in
       # litellm-config.yaml. Each role picks a Go model suited to its job.
       # defaultSubagentContext = "fresh" is set shared in pi.nix.
       subagents = {
-        defaultModel = "opencode-go/qwen3.8-flash";
+        defaultModel = "opencode-go/glm-5.3-flash";
         defaultThinking = "low";
         agentOverrides = {
           oracle = {
@@ -154,17 +171,17 @@ in
             thinking = "high";
           };
           researcher = {
-            model = "opencode-go/qwen3.8-flash";
+            model = "opencode-go/glm-5.3-flash";
           };
           reviewer = {
-            model = "opencode-go/deepseek-v4.1-flash";
+            model = "opencode-go/qwen-3.8-max";
             thinking = "medium";
           };
           scout = {
-            model = "opencode-go/qwen3.8-flash";
+            model = "opencode-go/deepseek-v4.1-flash";
           };
           worker = {
-            model = "opencode-go/deepseek-v4-pro";
+            model = "opencode-go/glm-5.3-flash";
             thinking = "medium";
           };
         };
