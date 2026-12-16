@@ -331,6 +331,9 @@ in
           # Pin the extension so declarative installs are reproducible.
           "npm:pi-subagents@0.81.0"
           "npm:pi-web-access"
+          # /usage command: shows the current provider's daily & weekly limits.
+          #   https://www.npmjs.com/package/pi-usage
+          "npm:pi-usage"
         ];
 
         # Locally managed extensions (installed below). pi-mcp-adapter supplies
