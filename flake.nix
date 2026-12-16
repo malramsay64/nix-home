@@ -37,6 +37,20 @@
         });
 
       overlay = final: prev: {
+        # tea and immich-go both install a stray `docs` binary into $out/bin,
+        # which makes home-manager's buildEnv fail with a conflicting subpath.
+        # immich-go also ships internal test binaries (cmd, createUser,
+        # downloader) alongside the real one.
+        tea = prev.tea.overrideAttrs (old: {
+          postInstall = (old.postInstall or "") + ''
+            rm -f $out/bin/docs
+          '';
+        });
+        immich-go = prev.immich-go.overrideAttrs (old: {
+          postInstall = (old.postInstall or "") + ''
+            rm -f $out/bin/{docs,cmd,createUser,downloader}
+          '';
+        });
         mitos = withSysDeps final [ final.aws-lc ] inputs.mitos.packages.${system}.default;
         zizmor = withSysDeps final [ final.aws-lc ] prev.zizmor;
         pqrs = withSysDeps final [ final.zstd ] prev.pqrs;
