@@ -255,7 +255,13 @@ in
   config = {
     # Servers shared by every profile; profiles add their own in home.nix/work.nix.
     pi.mcpServers = {
-      github.url = "https://api.githubcopilot.com/mcp/";
+      github = {
+        url = "https://api.githubcopilot.com/mcp/";
+        # Copilot's endpoint 401s without a bearer token and its OAuth
+        # server doesn't support dynamic client registration, so use the
+        # gh CLI token instead. "!" runs the command at connect time.
+        headers.Authorization = "!echo Bearer $(gh auth token)";
+      };
       kubernetes = {
         command = "npx";
         args = [
