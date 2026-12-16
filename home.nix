@@ -47,6 +47,7 @@ in
     helmfile
     rapidraw
     immich-go
+    tea
     argocd
     zola
     wrangler
